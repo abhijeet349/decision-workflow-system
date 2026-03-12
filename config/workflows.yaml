@@ -1,0 +1,184 @@
+# ============================================================================
+# Workflow Definitions
+# ============================================================================
+# Each workflow defines an ordered sequence of steps. Each step has a type,
+# optional rules to evaluate, and failure handling configuration.
+#
+# Step Types:
+#   - validate:       Validates required input fields
+#   - rule_check:     Evaluates business rules from rules.yaml
+#   - external_call:  Calls an external service (simulated)
+#   - decision:       Makes a final approve/reject decision
+#   - notification:   Sends a notification (simulated)
+#   - manual_review:  Routes to manual review queue
+#
+# On Failure Actions:
+#   - fail:           Stop workflow and mark as failed
+#   - skip:           Skip this step and continue
+#   - manual_review:  Route to manual review queue
+# ============================================================================
+
+workflows:
+
+  # ── Application Approval Workflow ─────────────────────────────────────────
+  application_approval:
+    name: application_approval
+    description: "End-to-end loan/credit application approval workflow"
+    version: "1.0"
+    steps:
+
+      - name: validate_input
+        type: validate
+        description: "Validate all required application fields are present"
+        required_fields:
+          - applicant_name
+          - credit_score
+          - annual_income
+          - loan_amount
+          - employment_status
+        on_failure: fail
+
+      - name: check_credit_score
+        type: rule_check
+        description: "Evaluate credit score against minimum threshold"
+        rules:
+          - credit_score_minimum
+          - credit_score_excellent
+        on_failure: fail
+
+      - name: income_verification
+        type: rule_check
+        description: "Verify income meets debt-to-income requirements"
+        rules:
+          - income_minimum
+          - debt_to_income_ratio
+        on_failure: fail
+
+      - name: fraud_detection
+        type: external_call
+        description: "Run fraud detection check via external service"
+        external_service: fraud_detection
+        max_retries: 3
+        retry_backoff_seconds: 2.0
+        on_failure: manual_review
+
+      - name: employment_check
+        type: rule_check
+        description: "Verify employment status eligibility"
+        rules:
+          - employment_status_check
+        on_failure: fail
+
+      - name: approval_decision
+        type: decision
+        description: "Make final approval decision based on all evaluations"
+        rules:
+          - loan_amount_limit
+        on_failure: fail
+
+      - name: send_notification
+        type: notification
+        description: "Send decision notification to applicant"
+        on_failure: skip
+
+  # ── Claim Processing Workflow ─────────────────────────────────────────────
+  claim_processing:
+    name: claim_processing
+    description: "Insurance claim processing and adjudication workflow"
+    version: "1.0"
+    steps:
+
+      - name: validate_claim
+        type: validate
+        description: "Validate required claim fields"
+        required_fields:
+          - claimant_name
+          - policy_number
+          - claim_type
+          - claim_amount
+          - incident_date
+        on_failure: fail
+
+      - name: policy_verification
+        type: external_call
+        description: "Verify policy is active and covers claim type"
+        external_service: policy_verification
+        max_retries: 3
+        retry_backoff_seconds: 1.5
+        on_failure: fail
+
+      - name: claim_amount_check
+        type: rule_check
+        description: "Check claim amount against policy limits"
+        rules:
+          - claim_amount_limit
+          - claim_amount_auto_approve
+        on_failure: manual_review
+
+      - name: fraud_screening
+        type: external_call
+        description: "Screen claim for potential fraud indicators"
+        external_service: fraud_detection
+        max_retries: 2
+        on_failure: manual_review
+
+      - name: claim_decision
+        type: decision
+        description: "Adjudicate the claim"
+        on_failure: manual_review
+
+      - name: send_claim_notification
+        type: notification
+        description: "Notify claimant of decision"
+        on_failure: skip
+
+  # ── Employee Onboarding Workflow ──────────────────────────────────────────
+  employee_onboarding:
+    name: employee_onboarding
+    description: "New employee onboarding and verification workflow"
+    version: "1.0"
+    steps:
+
+      - name: validate_employee_data
+        type: validate
+        description: "Validate required employee information"
+        required_fields:
+          - employee_name
+          - email
+          - department
+          - role
+          - start_date
+        on_failure: fail
+
+      - name: background_check
+        type: external_call
+        description: "Run background verification check"
+        external_service: background_check
+        max_retries: 3
+        retry_backoff_seconds: 2.0
+        on_failure: manual_review
+
+      - name: document_verification
+        type: external_call
+        description: "Verify submitted identity documents"
+        external_service: document_verification
+        max_retries: 2
+        on_failure: manual_review
+
+      - name: role_eligibility
+        type: rule_check
+        description: "Check role eligibility requirements"
+        rules:
+          - valid_department
+          - valid_role
+        on_failure: fail
+
+      - name: onboarding_decision
+        type: decision
+        description: "Final onboarding approval"
+        on_failure: manual_review
+
+      - name: welcome_notification
+        type: notification
+        description: "Send welcome email and onboarding instructions"
+        on_failure: skip

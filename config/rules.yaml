@@ -1,0 +1,157 @@
+# ============================================================================
+# Rule Definitions
+# ============================================================================
+# Rules are configurable business constraints evaluated during workflow steps.
+# Change thresholds here — no code changes required.
+#
+# Supported Operators:
+#   >=, <=, >, <, ==, !=, in, not_in, contains, between
+#
+# Severity Levels:
+#   - error:   Rule failure blocks the workflow
+#   - warning: Rule failure is noted but does not block
+#   - info:    Informational rule result
+# ============================================================================
+
+rules:
+
+  # ── Credit & Income Rules (Application Approval) ─────────────────────────
+
+  credit_score_minimum:
+    name: credit_score_minimum
+    description: "Applicant credit score must meet minimum threshold"
+    field: credit_score
+    operator: ">="
+    value: 600
+    error_message: "Credit score is below the minimum threshold of 600"
+    severity: error
+
+  credit_score_excellent:
+    name: credit_score_excellent
+    description: "Flag applicants with excellent credit (750+)"
+    field: credit_score
+    operator: ">="
+    value: 750
+    error_message: "Credit score is below excellent threshold"
+    severity: info
+
+  income_minimum:
+    name: income_minimum
+    description: "Annual income must be at least $30,000"
+    field: annual_income
+    operator: ">="
+    value: 30000
+    error_message: "Annual income is below the minimum of $30,000"
+    severity: error
+
+  debt_to_income_ratio:
+    name: debt_to_income_ratio
+    description: "Loan amount must not exceed 50% of annual income"
+    field: loan_amount
+    operator: "<="
+    value: 0.5
+    error_message: "Loan amount exceeds 50% of annual income"
+    severity: error
+
+  loan_amount_limit:
+    name: loan_amount_limit
+    description: "Maximum loan amount is $500,000"
+    field: loan_amount
+    operator: "<="
+    value: 500000
+    error_message: "Loan amount exceeds the maximum limit of $500,000"
+    severity: error
+
+  employment_status_check:
+    name: employment_status_check
+    description: "Applicant must have qualifying employment status"
+    field: employment_status
+    operator: "in"
+    value:
+      - employed
+      - self_employed
+      - retired
+    error_message: "Employment status does not qualify"
+    severity: error
+
+  # ── Claim Processing Rules ───────────────────────────────────────────────
+
+  claim_amount_limit:
+    name: claim_amount_limit
+    description: "Claim amount must not exceed $100,000"
+    field: claim_amount
+    operator: "<="
+    value: 100000
+    error_message: "Claim amount exceeds maximum limit of $100,000"
+    severity: error
+
+  claim_amount_auto_approve:
+    name: claim_amount_auto_approve
+    description: "Claims under $1,000 qualify for auto-approval"
+    field: claim_amount
+    operator: "<="
+    value: 1000
+    error_message: "Claim amount exceeds auto-approval threshold"
+    severity: info
+
+  # ── Employee Onboarding Rules ────────────────────────────────────────────
+
+  valid_department:
+    name: valid_department
+    description: "Department must be a recognized department"
+    field: department
+    operator: "in"
+    value:
+      - engineering
+      - product
+      - design
+      - marketing
+      - sales
+      - hr
+      - finance
+      - operations
+      - legal
+    error_message: "Department is not recognized"
+    severity: error
+
+  valid_role:
+    name: valid_role
+    description: "Role must be a valid position"
+    field: role
+    operator: "in"
+    value:
+      - intern
+      - junior
+      - mid
+      - senior
+      - lead
+      - principal
+      - manager
+      - director
+      - vp
+    error_message: "Role is not a valid position"
+    severity: error
+
+# ── Composite Rules ──────────────────────────────────────────────────────────
+# Composite rules combine multiple rules with AND/OR logic.
+
+composite_rules:
+
+  credit_worthiness:
+    name: credit_worthiness
+    description: "Combined credit evaluation"
+    logic: "AND"
+    rules:
+      - credit_score_minimum
+      - income_minimum
+      - debt_to_income_ratio
+
+  full_application_check:
+    name: full_application_check
+    description: "All application approval requirements"
+    logic: "AND"
+    rules:
+      - credit_score_minimum
+      - income_minimum
+      - employment_status_check
+      - loan_amount_limit
