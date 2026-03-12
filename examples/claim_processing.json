@@ -1,0 +1,11 @@
+{
+  "workflow_name": "claim_processing",
+  "input_data": {
+    "claimant_name": "Jane Smith",
+    "policy_number": "POL-2026-78901",
+    "claim_type": "auto_collision",
+    "claim_amount": 4500,
+    "incident_date": "2026-03-01"
+  },
+  "idempotency_key": "claim-jane-smith-2026-001"
+}

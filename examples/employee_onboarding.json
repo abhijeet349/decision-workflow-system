@@ -1,0 +1,11 @@
+{
+  "workflow_name": "employee_onboarding",
+  "input_data": {
+    "employee_name": "Alice Johnson",
+    "email": "alice.johnson@company.com",
+    "department": "engineering",
+    "role": "senior",
+    "start_date": "2026-04-01"
+  },
+  "idempotency_key": "onboard-alice-2026-001"
+}

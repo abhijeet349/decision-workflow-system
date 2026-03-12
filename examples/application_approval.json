@@ -1,0 +1,15 @@
+{
+  "workflow_name": "application_approval",
+  "input_data": {
+    "applicant_name": "John Doe",
+    "credit_score": 720,
+    "annual_income": 85000,
+    "loan_amount": 25000,
+    "employment_status": "employed"
+  },
+  "idempotency_key": "app-john-doe-2026-001",
+  "metadata": {
+    "source": "web_portal",
+    "agent_id": "agent-42"
+  }
+}
